@@ -16,14 +16,9 @@ int main()
 {
     // Example
     // TODO: Load ROM
-    ram.PROGRAM_SPACE[0] = 0x32;
-    ram.PROGRAM_SPACE[1] = 0x12;
+    ram.PROGRAM_SPACE[0] = 0x00;
+    ram.PROGRAM_SPACE[1] = 0xEE;
 
-    ram.PROGRAM_SPACE[2] = 0x65;
-    ram.PROGRAM_SPACE[3] = 0x23;
-
-    ram.PROGRAM_SPACE[4] = 0x42;
-    ram.PROGRAM_SPACE[5] = 0x12;
     chip8.PC = 0x200;
     
     for (int i = 0; i < 5; i++) // Program loop

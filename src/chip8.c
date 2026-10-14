@@ -1,5 +1,7 @@
 #include "chip8.h"
 #include "ins.h"
+#include <stdlib.h>
+#include <stdio.h>
 
 void fetch(struct RAM* ram, struct CHIP8* chip8)
 {
@@ -34,7 +36,20 @@ void decode(struct CHIP8* chip8)
         chip8->X = (chip8->opcode & 0x0F00) >> 8;
         _4XNN(chip8, findAddressReg(chip8, chip8->X + '0'));
         return;
-    default:
+    case 0x5000:
+        chip8->X = (chip8->opcode & 0x0F00) >> 8;
+        chip8->Y = (chip8->opcode & 0x00F0) >> 4;
+        _5XY0(chip8, findAddressReg(chip8, chip8->X + '0'), findAddressReg(chip8, chip8->Y + '0'));
+        return;
+    case 0x6000:
+        chip8->NN = chip8->opcode & 0x00FF;
+        chip8->X = (chip8->opcode & 0x0F00) >> 8;
+        _6XNN(chip8, findAddressReg(chip8, chip8->X + '0'));
+        return;
+    case 0x7000:
+        chip8->NN = chip8->opcode & 0x00FF;
+        chip8->X = (chip8->opcode & 0x0F00) >> 8;
+        _7XNN(chip8, findAddressReg(chip8, chip8->X + '0'));
         return;
     }
     // Special opcodes that don't follow a pattern
@@ -70,9 +85,11 @@ void push(struct CHIP8* chip8)
     chip8->STACK[chip8->SP++] = chip8->PC;
 }
 
+
+
 uint16_t pop(struct CHIP8* chip8)
 {
-    return chip8->STACK[--chip8->SP];
+    if(chip8->SP > 0)
+        return chip8->STACK[--chip8->SP];
+    else printf("[ERROR] Stack is empty; No subroutine address in the stack.\nCrashing program just in case."); exit(EXIT_FAILURE);
 }
-
-

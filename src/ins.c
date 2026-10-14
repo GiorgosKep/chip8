@@ -27,6 +27,23 @@ void _4XNN(struct CHIP8* chip8, uint8_t* address)
     } 
 }
 
+void _5XY0(struct CHIP8* chip8, uint8_t* addressX, uint8_t* addressY)
+{ // Skip the following instruction if the value of register VX is equal to VY
+    if(*addressX == *addressY) {
+        chip8->PC += 2;
+    } 
+}
+
+void _6XNN(struct CHIP8* chip8, uint8_t* address)
+{ // Skip the following instruction if the value of register VX is not equal to NN
+    *address = chip8->NN; 
+}
+
+void _7XNN(struct CHIP8* chip8, uint8_t* address)
+{ // Skip the following instruction if the value of register VX is not equal to NN
+    *address += chip8->NN; 
+}
+
 void _00EE(struct CHIP8* chip8)
 { // Return from subroutine
     chip8->PC = pop(chip8);
