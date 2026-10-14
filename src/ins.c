@@ -1,7 +1,6 @@
 #include <stdint.h>
-#include "cpu.h"
+#include "chip8.h"
 #include "ins.h"
-#include "stack.h"
 
 void _1NNN(struct CHIP8* chip8)
 { // Jump to address NNN
@@ -10,7 +9,7 @@ void _1NNN(struct CHIP8* chip8)
 
 void _2NNN(struct CHIP8* chip8)
 { // Call subroutine at address NNN
-    push(chip8, chip8->PC);
+    push(chip8);
     chip8->PC = chip8->opcode & 0xFFF;
 }
 

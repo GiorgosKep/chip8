@@ -23,4 +23,7 @@ void fetch(struct RAM* ram, struct CHIP8* chip8);
 void decode(struct CHIP8* chip8);
 uint8_t* findAddressReg(struct CHIP8* chip8, char reg);
 
+void push(struct CHIP8* chip8);
+uint16_t pop(struct CHIP8* chip8);
+
 #endif

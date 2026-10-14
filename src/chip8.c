@@ -1,4 +1,4 @@
-#include "cpu.h"
+#include "chip8.h"
 #include "ins.h"
 
 void fetch(struct RAM* ram, struct CHIP8* chip8)
@@ -63,6 +63,16 @@ uint8_t* findAddressReg(struct CHIP8* chip8, char reg) {
         case '5':
             return &(chip8->V5);
     }
+}
+
+void push(struct CHIP8* chip8)
+{
+    chip8->STACK[chip8->SP++] = chip8->PC;
+}
+
+uint16_t pop(struct CHIP8* chip8)
+{
+    return chip8->STACK[--chip8->SP];
 }
 
 

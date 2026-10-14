@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include "ins.h"
-#include "cpu.h"
+#include "chip8.h"
 
 struct RAM ram = {{0}, { // WIP
                            0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
@@ -28,8 +28,8 @@ int main()
     
     for (int i = 0; i < 5; i++) // Program loop
     {
-        fetch(&ram, &chip8);
-        decode(&chip8);
+        fetch(&ram, &chip8);    // Fetching opcode
+        decode(&chip8);         // ...and then decoding it
     }
 
     return 0;

@@ -2,7 +2,8 @@
 #define INSTRUCTION
 
 #include <stdint.h>
-#include "cpu.h"
+#include "chip8.h"
+
 // Instruction declarations
 void _1NNN(struct CHIP8* chip8);
 void _2NNN(struct CHIP8* chip8);
