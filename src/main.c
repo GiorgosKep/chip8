@@ -2,7 +2,6 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include <SDL2/SDL.h>
-//#include <sys/ddi.h>
 
 #include "chip8.h"
 
@@ -30,7 +29,7 @@ int main()
 {
     atexit(crashMessage);
     FILE *fptr;
-    fptr = fopen("ibm_logo.ch8", "rb");
+    fptr = fopen("tests/2-ibm-logo.ch8", "rb");
     if(fptr == NULL) {
         printf("ERROR; Couldn't load ROM file.\n");
         return 1;
@@ -38,14 +37,68 @@ int main()
         printf("SUCCESS; ROM file loaded.\n");
     fread(ram.PROGRAM_SPACE, sizeof(uint8_t), 3584, fptr);
     
-    chip8.PC = 0x200;
+    SDL_Init(SDL_INIT_VIDEO);
 
+    SDL_Window* window = SDL_CreateWindow
+    (
+        "CHIP-8 Interpreter", 
+        SDL_WINDOWPOS_CENTERED, 
+        SDL_WINDOWPOS_CENTERED, 
+        640, 
+        320, 
+        SDL_WINDOW_SHOWN
+    );
+
+    if(!window) {
+        printf("ERROR; Failed to create a window: %s", SDL_GetError());
+        return 1;
+    }
+
+    SDL_Surface* surface = SDL_GetWindowSurface(window);
+    SDL_Surface* rom_s = SDL_CreateRGBSurface(0, 64, 32, 32, 0xFF000000, 0x00FF0000, 0x0000FF00, 0x000000FF);
+
+    if (!rom_s) {
+        SDL_Log("ERROR; Surface creation failed: %s", SDL_GetError());
+        return 1;
+    }
+    
+    chip8.PC = 0x200;
+    SDL_Event ev;
     uint8_t boolean = 0;
     while(!boolean) // Program loop
     {
-        fetch(&ram, &chip8);    // Fetching opcode
-        decode(&chip8, &ram);   // and then decoding it
+        while ( SDL_PollEvent( &ev ) != 0 ) 
+        {
+            switch (ev.type) 
+            {
+                case SDL_QUIT:
+                    // Shut down
+                    boolean = 1;
+                    break;
+		    }
+	    }
+        if(chip8.DT > 0) chip8.DT--;
+        if(chip8.ST > 0) chip8.ST--;
+        fetch(&ram, &chip8);    
+        decode(&chip8, &ram);   
+        SDL_LockSurface(rom_s);
+        Uint32* pixels = (Uint32*)rom_s->pixels; 
+        
+        for (int i = 0; i < 64 * 32; i++) { 
+            if (chip8.display[i] == 1) {
+                pixels[i] = 0xFFFFFFFF;
+            } else {
+                pixels[i] = 0x000000FF;
+            }
+        }
+        SDL_UnlockSurface(rom_s);
+
+        SDL_BlitScaled(rom_s, NULL, surface, NULL);
+        SDL_UpdateWindowSurface(window);
+
+        SDL_Delay(16);
     }
+
     return 0;
 }
 

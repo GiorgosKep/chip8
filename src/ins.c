@@ -53,7 +53,7 @@ void _8XY0(struct CHIP8* chip8)
 
 void _8XY1(struct CHIP8* chip8)
 { // Set VX to VX OR VY
-    chip8->V[chip8->X] = chip8->V[chip8->Y] | chip8->V[chip8->X]; 
+    chip8->V[chip8->X] = chip8->V[chip8->X] | chip8->V[chip8->Y]; 
 }
 
 void _8XY2(struct CHIP8* chip8)
@@ -158,6 +158,59 @@ void _FX1E(struct CHIP8* chip8)
     chip8->I += chip8->V[chip8->X];
 }
 
+void _FX65(struct CHIP8* chip8, struct RAM* ram)
+{ // Add the value stored in register VX to register I
+    for(int i = 0; i <= chip8->X; i++) {
+        uint16_t addr = chip8->I + i;
+        if (chip8->I < 0x200) 
+            chip8->V[i] = ram->RESERVED_SPACE[addr];
+        else 
+            chip8->V[i] = ram->PROGRAM_SPACE[addr- 0x200];
+    }
+    chip8->I = chip8->I + chip8->X + 1;
+}
+
+void _FX55(struct CHIP8* chip8, struct RAM* ram)
+{ // Add the value stored in register VX to register I
+    for(int i = 0; i <= chip8->X; i++) {
+        uint16_t addr = chip8->I + i;
+        if (chip8->I < 0x200) 
+            ram->RESERVED_SPACE[addr] = chip8->V[i];
+        else 
+            ram->PROGRAM_SPACE[addr- 0x200] = chip8->V[i];
+    }
+    chip8->I = chip8->I + chip8->X + 1;
+}
+
+void _FX33(struct CHIP8* chip8, struct RAM* ram)
+{ // Add the value stored in register VX to register I
+    uint16_t addr = chip8->I;
+    
+    uint8_t num = chip8->V[chip8->X];
+    uint8_t first = num / 100;
+    uint8_t second = (num / 10) % 10;
+    uint8_t third = num % 10;
+
+    if(chip8->I < 0x200) 
+    {
+        ram->RESERVED_SPACE[addr] = first;
+        ram->RESERVED_SPACE[addr + 1] = second;
+        ram->RESERVED_SPACE[addr + 2] = third;
+    }
+    else if(chip8->I >= 0x200 && chip8->I < 3684)
+    {
+        ram->PROGRAM_SPACE[addr- 0x200] = first;
+        ram->PROGRAM_SPACE[addr- 0x200 + 1] = second;
+        ram->PROGRAM_SPACE[addr- 0x200 + 2] = third;
+    }
+    else 
+    {
+        printf("ERROR; Out of bounds memory access.\n");
+        exit(EXIT_FAILURE);
+    }
+}
+
+
 void _FX29(struct CHIP8* chip8, struct RAM* ram)
 { // Set I to the memory (chip8->vx) of the sprite data corresponding to the hexadecimal digit stored in register VX
     chip8->I = ram->RESERVED_SPACE[chip8->V[chip8->X]];
@@ -166,27 +219,31 @@ void _FX29(struct CHIP8* chip8, struct RAM* ram)
 void _DXYN(struct CHIP8* chip8, struct RAM* ram)
 {   /* Draw a sprite at position VX, VY with N bytes of sprite data starting at the address stored in I
     Set VF to 01 if any set pixels are changed to unset, and 00 otherwise */
-    
+    chip8->V[0xF] = 0;
     uint8_t sprite_b;
     uint8_t vx = chip8->V[chip8->X] % 64;
     uint8_t vy = chip8->V[chip8->Y] % 32;
+    int pixel_index;
     for(int i = 0; i < chip8->N; i++)
     {
-        if (chip8->I < 0x200) {
-            sprite_b = ram->RESERVED_SPACE[chip8->I + i];
-        } else {
-            sprite_b = ram->PROGRAM_SPACE[chip8->I - 0x200 + i];
-        }
+        if((vy + i) >= 32) 
+            break;
+        uint16_t full_address = chip8->I + i;
+        if (chip8->I < 0x200) 
+            sprite_b = ram->RESERVED_SPACE[full_address];
+        else 
+            sprite_b = ram->PROGRAM_SPACE[full_address - 0x200];
         for(int j = 0; j < 8; j++)
         {
-            if((sprite_b & 0b10000000) == 0b10000000) {
-                chip8->display[chip8->V[chip8->X] + chip8->V[chip8->Y] + i + j] ^= 1;
-                if(chip8->display[chip8->V[chip8->X] + chip8->V[chip8->Y] + i + j] == 0)
-                    chip8->V[0xF] = 0x1;
-                else
-                    chip8->V[0xF] = 0x0;
+            if((vx + j) >= 64) 
+                break;
+            if((sprite_b & (0x80 >> j)) != 0) 
+            {
+                pixel_index = ((vy + i) * 64) + vx + j;
+                if(chip8->display[pixel_index] == 1)
+                    chip8->V[0xF] = 1;
+                chip8->display[pixel_index] ^= 1;
             }
-            sprite_b = sprite_b << 1;
         }
     }
 }

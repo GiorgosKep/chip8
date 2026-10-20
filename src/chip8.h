@@ -58,5 +58,7 @@ void _ANNN(struct CHIP8* chip8);
 void _BNNN(struct CHIP8* chip8);
 void _CXNN(struct CHIP8* chip8);
 void _00E0(struct CHIP8* chip8);
-
+void _FX65(struct CHIP8* chip8, struct RAM* ram);
+void _FX55(struct CHIP8* chip8, struct RAM* ram);
+void _FX33(struct CHIP8* chip8, struct RAM* ram);
 #endif

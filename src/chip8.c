@@ -11,7 +11,7 @@ void fetch(struct RAM* ram, struct CHIP8* chip8)
 }
 
 void crashMessage() {
-    printf("Crashing program.\n");
+    printf("Terminating program.\n");
 }
 
 void decode(struct CHIP8* chip8, struct RAM* ram)
@@ -43,7 +43,7 @@ void decode(struct CHIP8* chip8, struct RAM* ram)
         case 0x6000: _6XNN(chip8); break;
         case 0x7000: _7XNN(chip8); break;
         case 0x8000:
-            switch(chip8->last_b) {
+            switch(chip8->N) {
                 case 0: _8XY0(chip8); break;
                 case 1: _8XY1(chip8); break;
                 case 2: _8XY2(chip8); break;
@@ -63,6 +63,9 @@ void decode(struct CHIP8* chip8, struct RAM* ram)
         //case 0xE000:
         case 0xF000:
             switch(chip8->NN) {
+                case 0x33: _FX33(chip8, ram); break;
+                case 0x65: _FX65(chip8, ram); break;
+                case 0x55: _FX55(chip8, ram); break;
                 case 0x07: _FX07(chip8); break;
                 case 0x15: _FX15(chip8); break;
                 case 0x18: _FX18(chip8); break;
