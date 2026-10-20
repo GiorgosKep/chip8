@@ -71,48 +71,56 @@ void _8XY4(struct CHIP8* chip8)
     Set VF to 01 if a carry occurs
     Set VF to 00 if a carry does not occur */
     uint8_t sum = chip8->V[chip8->Y] + chip8->V[chip8->X];
-    if(sum < chip8->V[chip8->Y]) {
-        chip8->V[15] = 0x01;
-    } else chip8->V[15] = 0x00;
     chip8->V[chip8->X] = sum;
+    if(sum < chip8->V[chip8->Y])
+        chip8->V[15] = 0x1;
+    else chip8->V[15] = 0x0;
 }
 
 void _8XY5(struct CHIP8* chip8)
 {   /* Subtract the value of register VY from register VX
     Set VF to 00 if a borrow occurs
     Set VF to 01 if a borrow does not occur */
-    if(chip8->V[chip8->X] < chip8->V[chip8->Y]) {
-        chip8->V[15] = 0x00;
-    }
-    else chip8->V[15] = 0x01;
-    chip8->V[chip8->X] -= chip8->V[chip8->Y]; 
+    uint8_t sub;
+    uint8_t has_borrow = __builtin_sub_overflow(chip8->V[chip8->X], chip8->V[chip8->Y], &sub);
+    chip8->V[chip8->X] = sub;
+    if(has_borrow)
+        chip8->V[15] = 0x0;
+    else chip8->V[15] = 0x1;
 }
 
 void _8XY6(struct CHIP8* chip8)
 {   /* Store the value of register VY shifted right one bit in register VX¹
     Set register VF to the least significant bit prior to the shift
     VY is unchanged */
-    chip8->V[chip8->X] = chip8->V[chip8->Y] >> 1; 
-    chip8->V[15] = chip8->V[chip8->Y] & 0x01;
+    uint8_t buffer = chip8->V[chip8->Y];
+    uint8_t and_buffer = buffer;
+    buffer = buffer >> 1;
+    chip8->V[chip8->X] = buffer; 
+    chip8->V[15] = and_buffer & 0x01;
 }
 
 void _8XY7(struct CHIP8* chip8)
 {   /* Set register VX to the value of VY minus VX
     Set VF to 00 if a borrow occurs
     Set VF to 01 if a borrow does not occur*/
-    if(chip8->V[chip8->Y] < chip8->V[chip8->X]) {
-        chip8->V[15] = 0x00;
-    }
-    else chip8->V[15] = 0x01;
-    chip8->V[chip8->X] = chip8->V[chip8->Y] - chip8->V[chip8->X]; 
+    uint8_t sub;
+    uint8_t has_borrow = __builtin_sub_overflow(chip8->V[chip8->Y], chip8->V[chip8->X], &sub);
+    chip8->V[chip8->X] = sub;
+    if(has_borrow)
+        chip8->V[15] = 0x0;
+    else chip8->V[15] = 0x1; 
 }
 
 void _8XYE(struct CHIP8* chip8)
 {   /* Store the value of register VY shifted left one bit in register VX
     Set register VF to the most significant bit prior to the shift
     VY is unchanged */
-    chip8->V[chip8->X] = chip8->V[chip8->Y] << 1; 
-    chip8->V[15] = chip8->V[chip8->Y] & 0x80;
+    uint8_t buffer = chip8->V[chip8->Y];
+    uint8_t and_buffer = buffer;
+    buffer = buffer << 1;
+    chip8->V[chip8->X] = buffer;
+    chip8->V[15] = (and_buffer & 0x80) >> 7;
 }
 
 void _9XY0(struct CHIP8* chip8)

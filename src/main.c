@@ -29,7 +29,7 @@ int main()
 {
     atexit(crashMessage);
     FILE *fptr;
-    fptr = fopen("tests/2-ibm-logo.ch8", "rb");
+    fptr = fopen("tests/4-flags.ch8", "rb");
     if(fptr == NULL) {
         printf("ERROR; Couldn't load ROM file.\n");
         return 1;
@@ -79,8 +79,11 @@ int main()
 	    }
         if(chip8.DT > 0) chip8.DT--;
         if(chip8.ST > 0) chip8.ST--;
-        fetch(&ram, &chip8);    
-        decode(&chip8, &ram);   
+        for(int i = 0; i < 7; i++)
+        {
+            fetch(&ram, &chip8);    
+            decode(&chip8, &ram);
+        }
         SDL_LockSurface(rom_s);
         Uint32* pixels = (Uint32*)rom_s->pixels; 
         
