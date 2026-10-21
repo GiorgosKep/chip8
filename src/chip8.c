@@ -30,10 +30,6 @@ void decode(struct CHIP8* chip8, struct RAM* ram)
             else if(chip8->opcode == 0x00E0) {
                 _00E0(chip8);
             }
-            else {
-                printf("ERROR; Unknown opcode: %X, at address: 0x%04X.\n", chip8->opcode, chip8->PC-2); exit(1);
-            }
-            // TODO
             break;
         case 0x1000: _1NNN(chip8); break;
         case 0x2000: _2NNN(chip8); break;
@@ -60,9 +56,15 @@ void decode(struct CHIP8* chip8, struct RAM* ram)
         case 0xA000: _ANNN(chip8); break;
         case 0xB000: _BNNN(chip8); break;
         case 0xD000: _DXYN(chip8, ram); break;
-        case 0xE000: break;
+        case 0xE000: 
+            if(chip8->NN == 0x9E)
+                _EX9E(chip8);
+            else
+                _EXA1(chip8); 
+            break;
         case 0xF000:
             switch(chip8->NN) {
+                case 0x0A: _FX0A(chip8); break;
                 case 0x33: _FX33(chip8, ram); break;
                 case 0x65: _FX65(chip8, ram); break;
                 case 0x55: _FX55(chip8, ram); break;
@@ -77,7 +79,7 @@ void decode(struct CHIP8* chip8, struct RAM* ram)
         case 0xC000: _CXNN(chip8); break;
         default: printf("ERROR; Unknown opcode: %X, at address: 0x%04X.\n", chip8->opcode, chip8->PC-2); exit(1);
     }
-    printf("Opcode: %X, at address: 0x%04X.\n", chip8->opcode, chip8->PC-2);
+    //printf("Opcode: %X, at address: 0x%04X.\n", chip8->opcode, chip8->PC-2);
   
 }
 

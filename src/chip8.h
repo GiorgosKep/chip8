@@ -13,6 +13,10 @@ struct CHIP8
     uint16_t opcode, NNN, NN, nibble, N;
     uint8_t display[64 * 32];
 
+    uint8_t keymap[16];
+    int8_t chip8_key;
+    uint8_t key_temp;
+
 };
 
 struct RAM
@@ -61,4 +65,8 @@ void _00E0(struct CHIP8* chip8);
 void _FX65(struct CHIP8* chip8, struct RAM* ram);
 void _FX55(struct CHIP8* chip8, struct RAM* ram);
 void _FX33(struct CHIP8* chip8, struct RAM* ram);
+void _FX0A(struct CHIP8* chip8);
+void _EX9E(struct CHIP8* chip8);
+void _EXA1(struct CHIP8* chip8);
+int8_t map_sdl_to_chip8(SDL_Scancode scancode);
 #endif

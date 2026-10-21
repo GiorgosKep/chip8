@@ -5,31 +5,36 @@
 
 #include "chip8.h"
 
-struct RAM ram = {{0}, { 
-                            0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
-                            0x20, 0x60, 0x20, 0x20, 0x70, // 1
-                            0xF0, 0x10, 0xF0, 0x80, 0xF0, // 2
-                            0xF0, 0x10, 0xF0, 0x10, 0xF0, // 3
-                            0x90, 0x90, 0xF0, 0x10, 0x10, // 4
-                            0xF0, 0x80, 0xF0, 0x10, 0xF0, // 5
-                            0xF0, 0x80, 0xF0, 0x90, 0xF0, // 6
-                            0xF0, 0x10, 0x20, 0x40, 0x40, // 7
-                            0xF0, 0x90, 0xF0, 0x90, 0xF0, // 8
-                            0xF0, 0x90, 0xF0, 0x10, 0xF0, // 9
-                            0xF0, 0x90, 0xF0, 0x90, 0x90, // A
-                            0xE0, 0x90, 0xE0, 0x90, 0xE0, // B
-                            0xF0, 0x80, 0x80, 0x80, 0xF0, // C
-                            0xE0, 0x90, 0x90, 0x90, 0xE0, // D
-                            0xF0, 0x80, 0xF0, 0x80, 0xF0, // E
-                            0xF0, 0x80, 0xF0, 0x80, 0x80  // F
-                       }};
+const uint8_t CHIP8_FONTSET[80] = {
+    0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
+    0x20, 0x60, 0x20, 0x20, 0x70, // 1
+    0xF0, 0x10, 0xF0, 0x80, 0xF0, // 2
+    0xF0, 0x10, 0xF0, 0x10, 0xF0, // 3
+    0x90, 0x90, 0xF0, 0x10, 0x10, // 4
+    0xF0, 0x80, 0xF0, 0x10, 0xF0, // 5
+    0xF0, 0x80, 0xF0, 0x90, 0xF0, // 6
+    0xF0, 0x10, 0x20, 0x40, 0x40, // 7
+    0xF0, 0x90, 0xF0, 0x90, 0xF0, // 8
+    0xF0, 0x90, 0xF0, 0x10, 0xF0, // 9
+    0xF0, 0x90, 0xF0, 0x90, 0x90, // A
+    0xE0, 0x90, 0xE0, 0x90, 0xE0, // B
+    0xF0, 0x80, 0x80, 0x80, 0xF0, // C
+    0xE0, 0x90, 0x90, 0x90, 0xE0, // D
+    0xF0, 0x80, 0xF0, 0x80, 0xF0, // E
+    0xF0, 0x80, 0xF0, 0x80, 0x80  // F
+};
+
 struct CHIP8 chip8;
+struct RAM ram;
 
 int main()
 {
+    memcpy(&ram.RESERVED_SPACE[0x50], CHIP8_FONTSET, sizeof(CHIP8_FONTSET));
+    memset(chip8.keymap, 0, sizeof(chip8.keymap));
     atexit(crashMessage);
     FILE *fptr;
-    fptr = fopen("tests/4-flags.ch8", "rb");
+    // TODO: Make it ask for source destination
+    fptr = fopen("tests/6-keypad.ch8", "rb");
     if(fptr == NULL) {
         printf("ERROR; Couldn't load ROM file.\n");
         return 1;
@@ -48,7 +53,7 @@ int main()
         320, 
         SDL_WINDOW_SHOWN
     );
-
+    SDL_StopTextInput();
     if(!window) {
         printf("ERROR; Failed to create a window: %s", SDL_GetError());
         return 1;
@@ -64,22 +69,31 @@ int main()
     
     chip8.PC = 0x200;
     SDL_Event ev;
-    uint8_t boolean = 0;
-    while(!boolean) // Program loop
+    uint8_t running = 1;
+    while(running) // Program loop
     {
-        while ( SDL_PollEvent( &ev ) != 0 ) 
+        while (SDL_PollEvent( &ev ) != 0) 
         {
             switch (ev.type) 
             {
                 case SDL_QUIT:
-                    // Shut down
-                    boolean = 1;
+                    running = 0;
+                    break;
+                case SDL_KEYDOWN:
+                    chip8.chip8_key = map_sdl_to_chip8(ev.key.keysym.scancode);
+                    if (chip8.chip8_key != -1) 
+                        chip8.keymap[chip8.chip8_key] = 1;
+                    break;
+                case SDL_KEYUP:
+                    chip8.chip8_key = map_sdl_to_chip8(ev.key.keysym.scancode);
+                    if (chip8.chip8_key != -1) 
+                        chip8.keymap[chip8.chip8_key] = 0;
                     break;
 		    }
 	    }
         if(chip8.DT > 0) chip8.DT--;
         if(chip8.ST > 0) chip8.ST--;
-        for(int i = 0; i < 7; i++)
+        for(int i = 0; i < 8; i++)
         {
             fetch(&ram, &chip8);    
             decode(&chip8, &ram);

@@ -4,6 +4,32 @@
 #include <SDL2/SDL.h>
 #include "chip8.h"
 
+int8_t map_sdl_to_chip8(SDL_Scancode scancode) {
+    switch (scancode) {
+        case SDL_SCANCODE_1: return 0x1; 
+        case SDL_SCANCODE_2: return 0x2; 
+        case SDL_SCANCODE_3: return 0x3; 
+        case SDL_SCANCODE_4: return 0xC;
+
+        case SDL_SCANCODE_Q: return 0x4; 
+        case SDL_SCANCODE_W: return 0x5; 
+        case SDL_SCANCODE_E: return 0x6; 
+        case SDL_SCANCODE_R: return 0xD;
+
+        case SDL_SCANCODE_A: return 0x7; 
+        case SDL_SCANCODE_S: return 0x8; 
+        case SDL_SCANCODE_D: return 0x9; 
+        case SDL_SCANCODE_F: return 0xE;
+
+        case SDL_SCANCODE_Z: return 0xA; 
+        case SDL_SCANCODE_X: return 0x0; 
+        case SDL_SCANCODE_C: return 0xB; 
+        case SDL_SCANCODE_V: return 0xF;
+        
+        default: return -1;
+    }
+}
+
 void _1NNN(struct CHIP8* chip8)
 { // Jump to (chip8->vx) NNN
     chip8->PC = chip8->opcode & 0xFFF;
@@ -53,17 +79,20 @@ void _8XY0(struct CHIP8* chip8)
 
 void _8XY1(struct CHIP8* chip8)
 { // Set VX to VX OR VY
-    chip8->V[chip8->X] = chip8->V[chip8->X] | chip8->V[chip8->Y]; 
+    chip8->V[chip8->X] = chip8->V[chip8->X] | chip8->V[chip8->Y];
+    chip8->V[0xF] = 0;
 }
 
 void _8XY2(struct CHIP8* chip8)
 { // Set VX to VX AND VY
-    chip8->V[chip8->X] = chip8->V[chip8->Y] & chip8->V[chip8->X]; 
+    chip8->V[chip8->X] = chip8->V[chip8->Y] & chip8->V[chip8->X];
+    chip8->V[0xF] = 0;
 }
 
 void _8XY3(struct CHIP8* chip8)
 { // Set VX to VX XOR VY
-    chip8->V[chip8->X] = chip8->V[chip8->Y] ^ chip8->V[chip8->X]; 
+    chip8->V[chip8->X] = chip8->V[chip8->Y] ^ chip8->V[chip8->X];
+    chip8->V[0xF] = 0;
 }
 
 void _8XY4(struct CHIP8* chip8)
@@ -170,25 +199,28 @@ void _FX65(struct CHIP8* chip8, struct RAM* ram)
 { // Add the value stored in register VX to register I
     for(int i = 0; i <= chip8->X; i++) {
         uint16_t addr = chip8->I + i;
-        if (chip8->I < 0x200) 
+        if(addr < 0x200 && addr >= 0x0) 
             chip8->V[i] = ram->RESERVED_SPACE[addr];
-        else 
-            chip8->V[i] = ram->PROGRAM_SPACE[addr- 0x200];
+        else if(addr >= 0x200 && addr < 0x1000)
+            chip8->V[i] = ram->PROGRAM_SPACE[addr - 0x200];
     }
     chip8->I = chip8->I + chip8->X + 1;
 }
 
 void _FX55(struct CHIP8* chip8, struct RAM* ram)
-{ // Add the value stored in register VX to register I
+{ // Store registers V0 through VX in memory starting at location I
     for(int i = 0; i <= chip8->X; i++) {
         uint16_t addr = chip8->I + i;
-        if (chip8->I < 0x200) 
+        if(addr >= 0x0 && addr < 0x200) {
             ram->RESERVED_SPACE[addr] = chip8->V[i];
-        else 
-            ram->PROGRAM_SPACE[addr- 0x200] = chip8->V[i];
+        }
+        else if(addr >= 0x200 && addr < 0x1000) {
+            ram->PROGRAM_SPACE[addr - 0x200] = chip8->V[i];
+        }
     }
     chip8->I = chip8->I + chip8->X + 1;
 }
+
 
 void _FX33(struct CHIP8* chip8, struct RAM* ram)
 { // Add the value stored in register VX to register I
@@ -221,8 +253,36 @@ void _FX33(struct CHIP8* chip8, struct RAM* ram)
 
 void _FX29(struct CHIP8* chip8, struct RAM* ram)
 { // Set I to the memory (chip8->vx) of the sprite data corresponding to the hexadecimal digit stored in register VX
-    chip8->I = ram->RESERVED_SPACE[chip8->V[chip8->X]];
+    chip8->I = 0x50 + (chip8->V[chip8->X] * 5);
 }
+
+void _EX9E(struct CHIP8* chip8)
+{ // Skip the following instruction if the value of register VX equals NN
+    if(chip8->keymap[chip8->V[chip8->X]] == 1)
+    {
+        chip8->PC += 2;
+    } 
+}
+
+void _EXA1(struct CHIP8* chip8)
+{ // Skip the following instruction if the value of register VX equals NN
+    if(chip8->keymap[chip8->V[chip8->X]] == 0)
+    {
+        chip8->PC += 2;
+    } 
+}
+
+void _FX0A(struct CHIP8* chip8) {
+    if (chip8->keymap[chip8->chip8_key] == 1) {
+        chip8->key_temp = chip8->chip8_key;
+    }
+    if ((chip8->key_temp == chip8->chip8_key) && (chip8->keymap[chip8->chip8_key] == 0)) {
+        chip8->V[chip8->X] = chip8->chip8_key;
+        return;
+    }
+    chip8->PC-=2;
+}
+
 
 void _DXYN(struct CHIP8* chip8, struct RAM* ram)
 {   /* Draw a sprite at position VX, VY with N bytes of sprite data starting at the address stored in I
