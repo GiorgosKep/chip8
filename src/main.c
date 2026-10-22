@@ -2,9 +2,8 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include <SDL2/SDL.h>
-
+#include <SDL2/SDL_mixer.h>
 #include "chip8.h"
-
 const uint8_t CHIP8_FONTSET[80] = {
     0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
     0x20, 0x60, 0x20, 0x20, 0x70, // 1
@@ -34,7 +33,7 @@ int main()
     atexit(crashMessage);
     FILE *fptr;
     // TODO: Make it ask for source destination
-    fptr = fopen("tests/6-keypad.ch8", "rb");
+    fptr = fopen("tests/7-beep.ch8", "rb");
     if(fptr == NULL) {
         printf("ERROR; Couldn't load ROM file.\n");
         return 1;
@@ -42,8 +41,11 @@ int main()
         printf("SUCCESS; ROM file loaded.\n");
     fread(ram.PROGRAM_SPACE, sizeof(uint8_t), 3584, fptr);
     
-    SDL_Init(SDL_INIT_VIDEO);
-
+    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) < 0) {
+        SDL_Log("SDL could not initialize! SDL_Error: %s\n", SDL_GetError());
+        return 1;
+    }
+    
     SDL_Window* window = SDL_CreateWindow
     (
         "CHIP-8 Interpreter", 
@@ -66,7 +68,15 @@ int main()
         SDL_Log("ERROR; Surface creation failed: %s", SDL_GetError());
         return 1;
     }
-    
+    int result = Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 1024);
+    if(result != 0)
+        exit(0);
+    Mix_Music* sound = Mix_LoadMUS("custom_sound.wav");
+    if(!sound ) {
+        printf("Failed to load music or sound: %s", Mix_GetError());
+    }
+    Mix_PlayMusic( sound, -1 );
+    Mix_PauseMusic();
     chip8.PC = 0x200;
     SDL_Event ev;
     uint8_t running = 1;
@@ -92,7 +102,17 @@ int main()
 		    }
 	    }
         if(chip8.DT > 0) chip8.DT--;
-        if(chip8.ST > 0) chip8.ST--;
+        if(chip8.ST > 0)
+        {
+            if(Mix_PausedMusic())
+                Mix_ResumeMusic();
+            chip8.ST--;
+        }
+        else
+        {
+            if(!Mix_PausedMusic() && Mix_PlayingMusic())
+                Mix_PauseMusic();
+        }
         for(int i = 0; i < 8; i++)
         {
             fetch(&ram, &chip8);    
@@ -115,7 +135,6 @@ int main()
 
         SDL_Delay(16);
     }
-
     return 0;
 }
 
