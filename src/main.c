@@ -4,6 +4,7 @@
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_mixer.h>
 #include "chip8.h"
+#include "instructions.h"
 const uint8_t CHIP8_FONTSET[80] = {
     0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
     0x20, 0x60, 0x20, 0x20, 0x70, // 1
@@ -32,8 +33,10 @@ int main()
     memset(chip8.keymap, 0, sizeof(chip8.keymap));
     atexit(crashMessage);
     FILE *fptr;
-    // TODO: Make it ask for source destination
-    fptr = fopen("tests/7-beep.ch8", "rb");
+    char rom[50];
+    printf("Type ROM file name: \n");
+    scanf("%20s", &rom);
+    fptr = fopen(rom, "rb");
     if(fptr == NULL) {
         printf("ERROR; Couldn't load ROM file.\n");
         return 1;
@@ -43,6 +46,7 @@ int main()
     
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) < 0) {
         SDL_Log("SDL could not initialize! SDL_Error: %s\n", SDL_GetError());
+        fclose(fptr);
         return 1;
     }
     
@@ -58,6 +62,7 @@ int main()
     SDL_StopTextInput();
     if(!window) {
         printf("ERROR; Failed to create a window: %s", SDL_GetError());
+        fclose(fptr);
         return 1;
     }
 
@@ -66,6 +71,7 @@ int main()
 
     if (!rom_s) {
         SDL_Log("ERROR; Surface creation failed: %s", SDL_GetError());
+        fclose(fptr);
         return 1;
     }
     int result = Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 1024);

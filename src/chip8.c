@@ -3,8 +3,9 @@
 #include <SDL2/SDL.h>
 
 #include "chip8.h"
+#include "instructions.h"
 
-void fetch(struct RAM* ram, struct CHIP8* chip8)
+void fetch(const struct RAM* ram, struct CHIP8* chip8)
 {
     chip8->opcode = ((ram->PROGRAM_SPACE[chip8->PC - 0x200]) << 8) | (ram->PROGRAM_SPACE[(chip8->PC + 1) - 0x200]);
     chip8->PC += 2;
