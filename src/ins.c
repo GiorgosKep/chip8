@@ -196,19 +196,16 @@ void _FX1E(struct CHIP8* chip8)
     chip8->I += chip8->V[chip8->X];
 }
 
-void _FX65(struct CHIP8* chip8, struct RAM* ram)
+void _FX65(struct CHIP8* chip8,  struct RAM* ram)
 { // Add the value stored in register VX to register I
     for(int i = 0; i <= chip8->X; i++) {
         uint16_t addr = chip8->I + i;
         if(addr < 0x200)
             chip8->V[i] = ram->RESERVED_SPACE[addr];
-        else if(addr < 0xE00)
+        else if(addr < 0x1000)
             chip8->V[i] = ram->PROGRAM_SPACE[addr - 0x200];
         else 
-        {
-            printf("ERROR; Bulk Load instruction attempted to access out of bounds memory address.\n");
-            exit(EXIT_FAILURE);
-        }
+            printf("WARNING; Bulk Load attempted to access out-of-bounds address.\n");
     }
     chip8->I = chip8->I + chip8->X + 1;
 }
@@ -220,23 +217,18 @@ void _FX55(struct CHIP8* chip8, struct RAM* ram)
         if(addr < 0x200) {
             ram->RESERVED_SPACE[addr] = chip8->V[i];
         }
-        else if(addr < 0xE00) {
+        else if(addr < 0x1000) {
             ram->PROGRAM_SPACE[addr - 0x200] = chip8->V[i];
         }
         else 
-        {
-            printf("ERROR; Bulk Store instruction attempted to access out of bounds memory address.\n");
-            exit(EXIT_FAILURE);
-        }
+            printf("WARNING; Bulk Store attempted to access out-of-bounds address.\n");
     }
     chip8->I = chip8->I + chip8->X + 1;
 }
 
-
 void _FX33(struct CHIP8* chip8, struct RAM* ram)
 { // Save value from VX register into the memory location I points at (in BCD form)
     uint16_t addr = chip8->I;
-    
     uint8_t num = chip8->V[chip8->X];
     uint8_t first = num / 100;
     uint8_t second = (num / 10) % 10;
@@ -247,24 +239,27 @@ void _FX33(struct CHIP8* chip8, struct RAM* ram)
         ram->RESERVED_SPACE[addr] = first;
         if((addr + 1)  < 0x200)
             ram->RESERVED_SPACE[addr + 1] = second;
+        else
+            ram->PROGRAM_SPACE[(addr + 1) - 0x200] = second;
         if((addr + 2) < 0x200)
             ram->RESERVED_SPACE[addr + 2] = third;
+        else
+            ram->PROGRAM_SPACE[(addr + 2) - 0x200] = third;
     }
-    else if(addr < 0xE00)
+    else if(addr < 0x1000)
     {
-        ram->PROGRAM_SPACE[addr- 0x200] = first;
-        ram->PROGRAM_SPACE[addr- 0x200 + 1] = second;
-        ram->PROGRAM_SPACE[addr- 0x200 + 2] = third;
+        ram->PROGRAM_SPACE[addr - 0x200] = first;
+        if((addr + 1)  < 0x1000)
+            ram->PROGRAM_SPACE[(addr + 1) - 0x200] = second;
+        if((addr + 2)  < 0x1000)
+            ram->PROGRAM_SPACE[(addr + 2) - 0x200] = third;
     }
-    else 
-    {
-        printf("ERROR; BCD Store instruction attempted to access out of bounds memory address.\n");
-        exit(EXIT_FAILURE);
-    }
+    else
+        printf("WARNING; BCD Store attempted to access out-of-bounds address.\n");
 }
 
 
-void _FX29(struct CHIP8* chip8, struct RAM* ram)
+void _FX29(struct CHIP8* chip8)
 { // Set I to the memory (chip8->vx) of the sprite data corresponding to the hexadecimal digit stored in register VX
     chip8->I = 0x50 + (chip8->V[chip8->X] * 5);
 }
@@ -272,31 +267,26 @@ void _FX29(struct CHIP8* chip8, struct RAM* ram)
 void _EX9E(struct CHIP8* chip8)
 { // Skip the following instruction if
     if(chip8->keymap[chip8->V[chip8->X]] == 1)
-    {
         chip8->PC += 2;
-    } 
 }
 
 void _EXA1(struct CHIP8* chip8)
 { // Skip the following instruction if
     if(chip8->keymap[chip8->V[chip8->X]] == 0)
-    {
         chip8->PC += 2;
-    } 
 }
 
 void _FX0A(struct CHIP8* chip8)
 { // Store base 16 value of keypress when released in VX register
     if (chip8->keymap[chip8->chip8_key] == 1)
-    {
         chip8->key_temp = chip8->chip8_key;
-    }
     if ((chip8->key_temp == chip8->chip8_key) && (chip8->keymap[chip8->chip8_key] == 0))
     {
+        chip8->key_temp = 0xFF;
         chip8->V[chip8->X] = chip8->chip8_key;
-        return;
     }
-    chip8->PC-=2;
+    else
+        chip8->PC-=2;
 }
 
 void _DXYN(struct CHIP8* chip8, struct RAM* ram)
@@ -314,12 +304,10 @@ void _DXYN(struct CHIP8* chip8, struct RAM* ram)
         uint16_t full_address = chip8->I + i;
         if(chip8->I < 0x200)
             sprite_b = ram->RESERVED_SPACE[full_address];
-        else if(chip8->I < 0xE00)
+        else if(chip8->I < 0x1000)
             sprite_b = ram->PROGRAM_SPACE[full_address - 0x200];
-        else{
-            printf("ERROR; Draw instruction attempted to access out of bounds memory address.\n");
-            exit(1);
-        }
+        else
+            printf("WARNING; Draw attempted to access out-of-bounds address.\n");
         for(int j = 0; j < 8; j++)
         {
             if((vx + j) >= 64) 

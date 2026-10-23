@@ -24,7 +24,7 @@ void _FX07(struct CHIP8* chip8);
 void _FX15(struct CHIP8* chip8);
 void _FX18(struct CHIP8* chip8);
 void _FX1E(struct CHIP8* chip8);
-void _FX29(struct CHIP8* chip8, struct RAM* ram);
+void _FX29(struct CHIP8* chip8);
 void _DXYN(struct CHIP8* chip8, struct RAM* ram);
 void _ANNN(struct CHIP8* chip8);
 void _BNNN(struct CHIP8* chip8);

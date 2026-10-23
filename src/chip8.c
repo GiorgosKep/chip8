@@ -73,7 +73,7 @@ void decode(struct CHIP8* chip8, struct RAM* ram)
                 case 0x15: _FX15(chip8); break;
                 case 0x18: _FX18(chip8); break;
                 case 0x1e: _FX1E(chip8); break;
-                case 0x29: _FX29(chip8, ram); break;
+                case 0x29: _FX29(chip8); break;
                 default: break;
             }
             break;
