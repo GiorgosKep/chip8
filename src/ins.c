@@ -1,6 +1,5 @@
 #include <stdint.h>
 #include <stdlib.h>
-#include <time.h>
 #include <SDL2/SDL.h>
 #include "chip8.h"
 #include "instructions.h"
@@ -172,8 +171,8 @@ void _BNNN(struct CHIP8* chip8)
 
 void _CXNN(struct CHIP8* chip8)
 { // Set VX to a random number with a mask of NN
-    srand(time(0));
-    chip8->V[chip8->X] = rand() & chip8->NN;
+    int r = rand();
+    chip8->V[chip8->X] = r & chip8->NN;
 }
 
 void _FX07(struct CHIP8* chip8)

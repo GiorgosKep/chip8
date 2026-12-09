@@ -5,6 +5,7 @@
 #include <SDL2/SDL_mixer.h>
 #include "chip8.h"
 #include "instructions.h"
+
 const uint8_t CHIP8_FONTSET[80] = {
     0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
     0x20, 0x60, 0x20, 0x20, 0x70, // 1
@@ -33,15 +34,17 @@ int main()
     memset(chip8.keymap, 0, sizeof(chip8.keymap));
     atexit(crashMessage);
     FILE *fptr;
-    char rom[50];
-    printf("Type ROM file name: \n");
-    scanf("%20s", &rom);
+    char rom[250];
+
+    printf("Type ROM file path or its name (if it only exists within the same folder as the interpreter binary): \n");
+
+    scanf("%250s", &rom);
     fptr = fopen(rom, "rb");
     if(fptr == NULL) {
-        printf("ERROR; Couldn't load ROM file.\n");
+        printf("ERROR; Could not load ROM file.\n");
         return 1;
     } else
-        printf("SUCCESS; ROM file loaded.\n");
+        printf("SUCCESS; ROM file is loaded.\n");
     fread(ram.PROGRAM_SPACE, sizeof(uint8_t), 3584, fptr);
     
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) < 0) {
