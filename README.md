@@ -4,6 +4,18 @@
 A generic interpreter for the CHIP-8 language written in C.
 
 This interpreter passes Timendus' test suite.
+## Screenshots
+<p align="center">
+  <img src="https://github.com/GiorgosKep/chip8/blob/main/screenshots/spaceinvaders.png" alt="Space Invaders" width="600" />
+  <br />
+  <sub>Screenshot 1: Space Invaders by David Winter</sub>
+</p>
+<p align="center">
+  <img src="https://github.com/GiorgosKep/chip8/blob/main/screenshots/missile.png" alt="Missile" width="600" />
+  <br />
+  <sub>Screenshot 2: Missile by David Winter</sub>
+</p>
+
 ## Prerequisites 
 You need `gcc` along with the **SDL2** and **SDL2_mixer**.
 ## Installation & Compilation
