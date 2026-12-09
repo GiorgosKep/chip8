@@ -34,11 +34,11 @@ int main()
     memset(chip8.keymap, 0, sizeof(chip8.keymap));
     atexit(crashMessage);
     FILE *fptr;
-    char rom[250];
+    char rom[500];
 
-    printf("Type ROM file path or its name (if it only exists within the same folder as the interpreter binary): \n");
+    printf("Type ROM file path: \n");
 
-    scanf("%250s", &rom);
+    scanf("%499s", rom);
     fptr = fopen(rom, "rb");
     if(fptr == NULL) {
         printf("ERROR; Could not load ROM file.\n");
@@ -55,7 +55,7 @@ int main()
     
     SDL_Window* window = SDL_CreateWindow
     (
-        "CHIP-8 Interpreter", 
+        "Generic CHIP-8 Interpreter",
         SDL_WINDOWPOS_CENTERED, 
         SDL_WINDOWPOS_CENTERED, 
         640, 

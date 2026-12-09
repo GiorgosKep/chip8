@@ -298,7 +298,7 @@ void _DXYN(struct CHIP8* chip8, struct RAM* ram)
 
     for(int i = 0; i < chip8->N; i++)
     {
-        if((vy + i) >= 32) 
+        if((vy + i) >= 32)
             break;
         uint16_t full_address = chip8->I + i;
         if(chip8->I < 0x200)
@@ -309,7 +309,7 @@ void _DXYN(struct CHIP8* chip8, struct RAM* ram)
             printf("WARNING; Draw attempted to access out-of-bounds address.\n");
         for(int j = 0; j < 8; j++)
         {
-            if((vx + j) >= 64) 
+            if((vx + j) >= 64)
                 break;
             if((sprite_b & (0x80 >> j)) != 0) 
             {
