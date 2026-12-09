@@ -21,7 +21,6 @@ You need `gcc` along with the **SDL2** and **SDL2_mixer**.
 ## Installation & Compilation
 
     git clone https://github.com/GiorgosKep/chip8.git
-    unzip chip8-main.zip
     cd chip8/src
     gcc chip8.c ins.c main.c -o emulator -lSDL2 -lSDL2_mixer
 ## Usage
