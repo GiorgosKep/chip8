@@ -7,13 +7,13 @@ You need `gcc` along with the **SDL2** and **SDL2_mixer**.
 ## Installation & Compilation
 
     git clone https://github.com/GiorgosKep/CHIP-8-Interpreter.git
-    cd CHIP-8-Interpreter
+    cd CHIP-8-Interpreter/src
     gcc chip8.c ins.c main.c -o emulator -lSDL2 -lSDL2_mixer
 ## Usage
 You first need to run the executable; a message will pop up in the terminal, and then you need to insert the path to the ROM you want to play.
 
     ./emulator  
-    Type ROM file path or its name (if it only exists within the same folder as the interpreter binary):  
+    Type ROM file path:  
     path/to/rom.ch8
 
 ## References
