@@ -36,3 +36,4 @@ You first need to run the executable; a message will pop up in the terminal, and
 * [CHIP-8 Instruction Set](https://github.com/mattmikolay/chip-8/wiki/CHIP%E2%80%908-Instruction-Set)
 * [High-level guide to making a CHIP-8 emulator](https://tobiasvl.github.io/blog/write-a-chip-8-emulator/)
 * [Timendus' CHIP-8 Test Suite](https://github.com/Timendus/chip8-test-suite)
+* [CHIP-8 Program Pack](https://github.com/kripod/chip8-roms)
