@@ -22,7 +22,7 @@ You need `gcc` along with the **SDL2** and **SDL2_mixer**.
 
     git clone https://github.com/GiorgosKep/chip8.git
     unzip chip8-main.zip
-    cd chip8-main/src
+    cd chip8/src
     gcc chip8.c ins.c main.c -o emulator -lSDL2 -lSDL2_mixer
 ## Usage
 You first need to run the executable; a message will pop up in the terminal, and then you need to insert the path to the ROM you want to play.
